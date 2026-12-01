@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>游友社 · 游戏论坛（单机演示版）</title>
+<style>
+/* ============================================================
+   游友社 · 全局样式（游戏感深色主题）
+   ============================================================ */
+
+:root{
+  --bg:#0b0d13;
+  --bg-soft:#12151f;
+  --card:#171b28;
+  --card-2:#1f2434;
+  --border:#2a3042;
+  --border-soft:#232838;
+  --text:#e7eaf2;
+  --muted:#98a0b5;
+  --brand:#7c5cff;
+  --brand-2:#22d3ee;
+  --brand-grad:linear-gradient(90deg,#7c5cff,#22d3ee);
+  --ok:#34d399;
+  --warn:#fbbf24;
+  --danger:#f87171;
+  --radius:14px;
+  --shadow:0 8px 30px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(124,92,255,.12), transparent 60%),
+    radial-gradient(1000px 500px at -10% 20%, rgba(34,211,238,.08), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+  line-height:1.65;
+  min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{
+  font-family:inherit;font-size:14px;color:var(--text);
+  background:var(--card-2);border:1px solid var(--border);
+  border-radius:10px;padding:9px 12px;outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--brand);box-shadow:0 0 0 3px rgba(124,92,255,.15);
+}
+textarea{resize:vertical;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;}
+::-webkit-scrollbar-thumb:hover{background:#38405a;}
+
+/* ---------- 顶部导航 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;gap:18px;
+  padding:12px 26px;
+  background:rgba(11,13,19,.82);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border-soft);
+}
+.logo{
+  font-size:20px;font-weight:800;cursor:pointer;white-space:nowrap;
+  background:var(--brand-grad);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.nav{display:flex;gap:4px;flex:1;flex-wrap:wrap;}
+.nav button{
+  background:none;border:none;color:var(--muted);font-size:15px;
+  padding:7px 14px;border-radius:9px;transition:.15s;
+}
+.nav button:hover{color:var(--text);background:var(--card-2);}
+.nav button.active{color:#fff;background:var(--brand-grad);font-weight:600;}
+.user-box{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);white-space:nowrap;}
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--brand-grad);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;color:#fff;cursor:pointer;flex-shrink:0;
+  box-shadow:0 0 0 2px rgba(124,92,255,.25);
+}
+.points-chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;
+  background:var(--card-2);border:1px solid var(--border);border-radius:999px;padding:4px 10px;}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  background:var(--brand-grad);color:#fff;border:none;
+  border-radius:10px;padding:9px 18px;font-size:14px;font-weight:600;
+  transition:transform .12s, opacity .15s, box-shadow .15s;
+}
+.btn:hover{opacity:.92;box-shadow:0 4px 18px rgba(124,92,255,.35);}
+.btn:active{transform:translateY(1px);}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--muted);font-weight:500;}
+.btn.ghost:hover{color:var(--text);border-color:var(--muted);box-shadow:none;}
+.btn.sm{padding:5px 12px;font-size:13px;}
+.btn.danger{background:linear-gradient(90deg,#f87171,#fb923c);}
+
+/* ---------- 布局 ---------- */
+.container{max-width:1140px;margin:0 auto;padding:28px 24px 80px;}
+.section-title{font-size:22px;font-weight:800;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:16px;}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));}
+.card{
+  background:var(--card);border:1px solid var(--border-soft);
+  border-radius:var(--radius);padding:20px;
+  transition:border-color .18s, transform .18s;
+}
+.card.hover:hover{border-color:var(--brand);transform:translateY(-2px);}
+
+/* ---------- 首页游戏卡片 ---------- */
+.cate{
+  font-size:19px;font-weight:800;margin:30px 0 14px;padding-left:12px;
+  border-left:4px solid var(--brand);display:flex;align-items:center;gap:8px;
+}
+.cate.casual{border-color:var(--warn);}
+.initial-letter{
+  font-size:15px;font-weight:800;color:var(--brand-2);
+  margin:16px 0 8px;padding:4px 0;border-bottom:1px dashed var(--border-soft);
+}
+.game-card{cursor:pointer;}
+.game-cover{
+  height:110px;border-radius:10px;margin-bottom:12px;
+  display:flex;align-items:center;justify-content:center;font-size:40px;
+  background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(34,211,238,.12));
+  border:1px solid var(--border-soft);
+}
+.game-card h3{font-size:17px;margin-bottom:8px;}
+.game-card .meta{color:var(--muted);font-size:12.5px;}
+.badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;font-weight:600;}
+.badge.comp{background:rgba(124,92,255,.18);color:#b8a8ff;}
+.badge.casual{background:rgba(251,191,36,.16);color:#ffd970;}
+.badge.official{background:rgba(34,211,238,.15);color:#7fe7f5;}
+.badge.player{background:rgba(124,92,255,.16);color:#b8a8ff;}
+
+/* ---------- 游戏主页 tabs ---------- */
+.crumb{color:var(--muted);font-size:14px;margin-bottom:12px;}
+.crumb a{color:var(--muted);text-decoration:none;cursor:pointer;}
+.crumb a:hover{color:var(--brand-2);}
+.crumb b{color:var(--text);}
+.tabs{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap;}
+.tabs button{
+  background:var(--card-2);border:1px solid var(--border);color:var(--muted);
+  padding:8px 16px;border-radius:10px;font-size:14px;transition:.15s;
+}
+.tabs button:hover{color:var(--text);border-color:var(--brand);}
+.tabs button.active{background:var(--brand-grad);color:#fff;border-color:transparent;font-weight:600;}
+
+/* ---------- 列表项 ---------- */
+.list-item{
+  background:var(--card);border:1px solid var(--border-soft);border-radius:12px;
+  padding:15px 18px;margin-bottom:10px;transition:.15s;
+}
+.list-item:hover{border-color:var(--brand);}
+.list-item .title-row{display:flex;align-items:center;gap:8px;}
+.list-item .title{font-weight:600;}
+.list-item .sub{color:var(--muted);font-size:13px;margin-top:5px;}
+
+/* ---------- 术语 ---------- */
+.term{border-left:3px solid var(--brand-2);}
+.term .w{font-weight:700;color:var(--brand-2);font-size:16px;}
+.term.joke{border-left-color:var(--warn);}
+.term.joke .w{color:var(--warn);}
+.term .exp{color:var(--muted);margin-top:6px;font-size:14px;}
+
+/* ---------- 帖子详情 ---------- */
+.post-card{background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius);padding:22px;}
+.post-body{white-space:pre-wrap;margin:14px 0;font-size:15px;}
+.reply{
+  border-left:3px solid var(--border);padding:10px 14px;margin:8px 0;
+  background:var(--card-2);border-radius:0 10px 10px 0;
+}
+.reply .who{font-weight:600;margin-right:6px;}
+.reply .time{color:var(--muted);font-size:12px;}
+
+/* ---------- 匹配 ---------- */
+.score-ring{
+  width:60px;height:60px;border-radius:50%;flex-shrink:0;
+  background:conic-gradient(var(--brand-2) calc(var(--p)*1%), var(--card-2) 0);
+  display:flex;align-items:center;justify-content:center;
+}
+.score-ring i{
+  font-style:normal;font-weight:700;font-size:16px;color:var(--text);
+  background:var(--card);width:46px;height:46px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+.match-card{background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius);padding:18px;}
+.match-card .head{display:flex;align-items:center;gap:14px;}
+.match-card .name{font-size:17px;font-weight:700;}
+.match-card .desc{color:var(--muted);font-size:13px;margin-top:3px;}
+.match-card .actions{display:flex;gap:8px;margin-top:14px;}
+.match-head{color:var(--muted);font-size:13.5px;margin-bottom:6px;}
+
+/* ---------- 聊天 / 语音 ---------- */
+.room-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px;}
+.room{background:var(--card);border:1px solid var(--border-soft);border-radius:12px;padding:18px;}
+.room .name{font-weight:700;}
+.room .info{color:var(--muted);font-size:13px;margin:6px 0 14px;display:flex;gap:12px;align-items:center;}
+.voice-hint{
+  background:rgba(251,191,36,.09);border:1px dashed rgba(251,191,36,.5);
+  border-radius:10px;padding:10px 14px;font-size:13px;color:var(--warn);margin-bottom:14px;
+}
+.chat-box{background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius);padding:18px;}
+.chat-side{display:grid;grid-template-columns:1fr 240px;gap:16px;align-items:start;}
+.messages{height:340px;overflow-y:auto;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;padding-right:4px;}
+.msg{max-width:72%;padding:8px 13px;border-radius:12px;background:var(--card-2);font-size:14px;align-self:flex-start;}
+.msg .who{font-size:12px;color:var(--brand-2);display:block;margin-bottom:1px;font-weight:600;}
+.msg.sys{background:rgba(34,211,238,.08);color:var(--muted);font-size:13px;max-width:90%;}
+.msg.me{align-self:flex-end;background:var(--brand-grad);color:#fff;}
+.msg.me .who{color:rgba(255,255,255,.85);}
+.input-row{display:flex;gap:8px;}
+.input-row input{flex:1;}
+.voice-members{display:flex;flex-direction:column;gap:8px;}
+.member{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;
+  background:var(--card-2);border-radius:10px;font-size:14px;
+}
+.member .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex-shrink:0;}
+.member .mute-btn{margin-left:auto;}
+
+/* ---------- 弹窗 ---------- */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.62);
+  display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;
+  backdrop-filter:blur(3px);
+}
+.modal{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:26px;width:560px;max-width:96vw;max-height:90vh;overflow-y:auto;
+  box-shadow:var(--shadow);
+  animation:pop .18s ease;
+}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98);}to{opacity:1;transform:none;}}
+.modal h2{margin-bottom:18px;font-size:20px;}
+.field{margin-bottom:13px;}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;}
+.field input,.field textarea,.field select{width:100%;}
+.row{display:flex;gap:12px;}
+.row .field{flex:1;}
+.error{color:var(--danger);font-size:13px;margin-top:8px;min-height:18px;}
+.hint{font-size:12px;color:var(--muted);}
+
+/* 注册里的游戏选择 */
+.game-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:22px;}
+.g-tag{
+  background:var(--card-2);border:1px solid var(--border);border-radius:999px;
+  padding:3px 10px;font-size:13px;display:flex;align-items:center;gap:7px;
+}
+.g-tag b{cursor:pointer;color:var(--muted);font-weight:400;}
+.g-tag b:hover{color:var(--danger);}
+.picker-row{display:flex;gap:8px;}
+.picker-row select{flex:1;}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;}
+.toast-item{
+  background:var(--card);border:1px solid var(--border);color:var(--text);
+  padding:10px 20px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);
+  animation:toastin .25s ease;
+}
+.toast-item.err{border-color:var(--danger);color:var(--danger);}
+.toast-item.ok{border-color:var(--ok);color:var(--ok);}
+@keyframes toastin{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:none;}}
+
+/* ---------- 空状态 ---------- */
+.empty{color:var(--muted);text-align:center;padding:40px 20px;}
+.empty .big{font-size:40px;margin-bottom:10px;}
+
+/* ---------- 响应式 ---------- */
+@media(max-width:760px){
+  .container{padding:18px 14px 60px;}
+  .topbar{gap:10px;padding:10px 14px;flex-wrap:wrap;}
+  .nav{order:3;width:100%;}
+  .nav button{flex:1;font-size:13px;padding:6px 8px;}
+  .chat-side{grid-template-columns:1fr;}
+  .row{flex-direction:column;gap:0;}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo" onclick="go('home')">🎮 游友社</div>
+  <nav class="nav" id="nav">
+    <button data-view="home" onclick="go('home')">首页</button>
+    <button data-view="match" onclick="go('match')">友友匹配</button>
+    <button data-view="shop" onclick="go('shop')">积分商城</button>
+    <button data-view="forum" onclick="go('forum')">经验论坛</button>
+    <button data-view="chat" onclick="go('chat')">聊天室</button>
+    <button data-view="hall" onclick="go('hall')">游戏厅</button>
+    <button data-view="terms" onclick="go('terms')">术语指南</button>
+  </nav>
+  <div class="user-box" id="userBox"></div>
+</header>
+
+<main id="app" class="container"></main>
+
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   游友社 · 单机演示版（双击可开）
+   - 无后端：所有数据存在浏览器 localStorage 里，关掉页面也不丢
+   - 无实时多人：聊天室/游戏厅降级为「本机演示」，语音需 localhost
+   - 完整版（Node 后端 + WebSocket + WebRTC 语音）：npm start 后访问 localhost:3000
+   ============================================================ */
+
+/* ============ 一、游戏库 ============ */
+const GAMES = [
+  /* ===== 竞技游戏 ===== */
+  { id:'apex', name:'APEX英雄', type:'竞技', icon:'🚀', initial:'A', intro:'大逃杀射击' },
+  { id:'cf', name:'穿越火线', type:'竞技', icon:'💥', initial:'C', intro:'经典 FPS' },
+  { id:'r6', name:'彩虹六号', type:'竞技', icon:'🌈', initial:'C', intro:'战术射击' },
+  { id:'dota2', name:'DOTA2', type:'竞技', icon:'🐉', initial:'D', intro:'经典 MOBA' },
+  { id:'cs2', name:'反恐精英2', type:'竞技', icon:'🔫', initial:'F', intro:'经典竞技 FPS' },
+  { id:'cr', name:'皇室战争', type:'竞技', icon:'👑', initial:'H', intro:'卡牌策略对战' },
+  { id:'hpjy', name:'和平精英', type:'竞技', icon:'🪖', initial:'H', intro:'吃鸡手游' },
+  { id:'rl', name:'火箭联盟', type:'竞技', icon:'🚗', initial:'H', intro:'火箭车足球' },
+  { id:'pubg', name:'绝地求生', type:'竞技', icon:'🪂', initial:'J', intro:'大逃杀' },
+  { id:'sf', name:'街霸', type:'竞技', icon:'🥊', initial:'J', intro:'经典格斗' },
+  { id:'hs', name:'炉石传说', type:'竞技', icon:'🃏', initial:'L', intro:'卡牌对战' },
+  { id:'wc3', name:'魔兽争霸', type:'竞技', icon:'🧌', initial:'M', intro:'即时战略' },
+  { id:'kof', name:'拳皇', type:'竞技', icon:'👊', initial:'Q', intro:'经典格斗' },
+  { id:'ssbu', name:'任天堂明星大乱斗', type:'竞技', icon:'⭐', initial:'R', intro:'平台格斗' },
+  { id:'cod', name:'使命召唤', type:'竞技', icon:'🎖️', initial:'S', intro:'现代战争 FPS' },
+  { id:'ow', name:'守望先锋', type:'竞技', icon:'🛡️', initial:'S', intro:'团队射击' },
+  { id:'tekken', name:'铁拳', type:'竞技', icon:'🥋', initial:'T', intro:'3D 格斗' },
+  { id:'wot', name:'坦克世界', type:'竞技', icon:'🛡️', initial:'T', intro:'载具射击' },
+  { id:'wzry', name:'王者荣耀', type:'竞技', icon:'👑', initial:'W', intro:'手机 MOBA' },
+  { id:'mtg', name:'万智牌', type:'竞技', icon:'🎴', initial:'W', intro:'集换卡牌' },
+  { id:'sc', name:'星际争霸', type:'竞技', icon:'🌌', initial:'X', intro:'即时战略' },
+  { id:'tft', name:'云顶之弈', type:'竞技', icon:'♟️', initial:'Y', intro:'自走棋' },
+  { id:'wt', name:'战争雷霆', type:'竞技', icon:'✈️', initial:'Z', intro:'载具战争' },
+
+  { id:'lol', name:'英雄联盟', type:'竞技', icon:'⚔️', initial:'Y', intro:'5v5 MOBA',
+    matchDims:[
+      {key:'位置', options:['上单','打野','中单','ADC','辅助']},
+      {key:'风格', options:['激进','稳健','指挥型']}
+    ],
+    terms:[
+      {w:'Gank', t:'术语', e:'指打野等位置对某条兵线发起抓人、支援，制造人数差。'},
+      {w:'六神装', t:'术语', e:'英雄装备栏装满六件成品装备，进入完全体阶段。'},
+      {w:'兵线', t:'术语', e:'小兵组成的推进线，控制兵线是运营的核心。'},
+      {w:'下饭', t:'梗', e:'形容操作太菜，让观众看得「能吃三碗饭」。'},
+      {w:'孤儿索', t:'梗', e:'玩家对「疾风剑豪·亚索」的戏称，常调侃其快乐但不团队。'}
+    ],
+    rooms:[
+      {id:'r1', name:'今晚开黑速来', mode:'组队'},
+      {id:'r2', name:'聊聊新版本改动', mode:'讨论'}
+    ]
+  },
+  { id:'valorant', name:'无畏契约', type:'竞技', icon:'🎯', initial:'W', intro:'战术 FPS',
+    matchDims:[
+      {key:'位置', options:['决斗者','先锋','控场者','哨兵']},
+      {key:'枪位', options:['步枪','狙击','冲锋']}
+    ],
+    terms:[
+      {w:'Eco局', t:'术语', e:'经济局，全队少买甚至不买装备，攒钱等下一局起枪。'},
+      {w:'一枪头', t:'术语', e:'爆头一击必杀，强调枪法精准。'},
+      {w:'白给', t:'梗', e:'毫无价值地送人头，等于把优势白送给对面。'}
+    ],
+    rooms:[{id:'r1', name:'五排缺一，来控场', mode:'组队'}]
+  },
+
+  /* ===== 非竞技游戏 ===== */
+  { id:'elden', name:'艾尔登法环', type:'非竞技', icon:'💍', initial:'A', intro:'开放世界动作' },
+  { id:'amongus', name:'太空狼人杀', type:'非竞技', icon:'🚀', initial:'T', intro:'社交推理' },
+  { id:'bg3', name:'博德之门3', type:'非竞技', icon:'🎲', initial:'B', intro:'角色扮演' },
+  { id:'cities', name:'城市天际线', type:'非竞技', icon:'🏙️', initial:'C', intro:'城市模拟' },
+  { id:'cuphead', name:'茶杯头', type:'非竞技', icon:'☕', initial:'C', intro:'横版射击' },
+  { id:'acnh', name:'动物森友会', type:'非竞技', icon:'🏝️', initial:'D', intro:'休闲养成' },
+  { id:'dyson', name:'戴森球计划', type:'非竞技', icon:'🪐', initial:'D', intro:'自动化建造' },
+  { id:'idv', name:'第五人格', type:'非竞技', icon:'🕯️', initial:'D', intro:'非对称对抗' },
+  { id:'goose', name:'鹅鸭杀', type:'非竞技', icon:'🦆', initial:'E', intro:'社交推理' },
+  { id:'gta5', name:'GTA5', type:'非竞技', icon:'🚗', initial:'G', intro:'开放世界' },
+  { id:'mh', name:'怪物猎人', type:'非竞技', icon:'🐲', initial:'G', intro:'动作狩猎' },
+  { id:'ds', name:'黑暗之魂', type:'非竞技', icon:'🔥', initial:'H', intro:'高难动作' },
+  { id:'rdr2', name:'荒野大镖客', type:'非竞技', icon:'🤠', initial:'H', intro:'开放世界' },
+  { id:'overcooked', name:'胡闹厨房', type:'非竞技', icon:'🍳', initial:'H', intro:'合作烹饪' },
+  { id:'hades', name:'哈迪斯', type:'非竞技', icon:'💀', initial:'H', intro:'动作肉鸽' },
+  { id:'palworld', name:'幻兽帕鲁', type:'非竞技', icon:'🦙', initial:'H', intro:'生存养成' },
+  { id:'dst', name:'饥荒', type:'非竞技', icon:'🔥', initial:'J', intro:'生存冒险' },
+  { id:'hollow', name:'空洞骑士', type:'非竞技', icon:'🕳️', initial:'K', intro:'类银河恶魔城' },
+  { id:'dbd', name:'黎明杀机', type:'非竞技', icon:'🔪', initial:'L', intro:'非对称对抗' },
+  { id:'sims', name:'模拟人生', type:'非竞技', icon:'🏠', initial:'M', intro:'生活模拟' },
+  { id:'oni', name:'缺氧', type:'非竞技', icon:'⚗️', initial:'Q', intro:'殖民地模拟' },
+  { id:'dave', name:'潜水员戴夫', type:'非竞技', icon:'🤿', initial:'Q', intro:'经营冒险' },
+  { id:'zelda', name:'塞尔达传说', type:'非竞技', icon:'🗡️', initial:'S', intro:'开放世界冒险' },
+  { id:'cp2077', name:'赛博朋克2077', type:'非竞技', icon:'🌃', initial:'S', intro:'开放世界 RPG' },
+  { id:'itt', name:'双人成行', type:'非竞技', icon:'👫', initial:'S', intro:'双人合作' },
+  { id:'theforest', name:'森林', type:'非竞技', icon:'🌲', initial:'S', intro:'生存恐怖' },
+  { id:'deadcells', name:'死亡细胞', type:'非竞技', icon:'💀', initial:'S', intro:'动作肉鸽' },
+  { id:'terraria', name:'泰拉瑞亚', type:'非竞技', icon:'🏹', initial:'T', intro:'沙盒冒险' },
+  { id:'fallguys', name:'糖豆人', type:'非竞技', icon:'🫘', initial:'T', intro:'派对闯关' },
+  { id:'witcher3', name:'巫师3', type:'非竞技', icon:'🐺', initial:'W', intro:'开放世界 RPG' },
+  { id:'civ', name:'文明', type:'非竞技', icon:'🏛️', initial:'W', intro:'回合策略' },
+  { id:'vs', name:'吸血鬼幸存者', type:'非竞技', icon:'🧛', initial:'X', intro:'休闲肉鸽' },
+  { id:'genshin', name:'原神', type:'非竞技', icon:'⚡', initial:'Y', intro:'开放世界 RPG' },
+  { id:'sekiro', name:'只狼', type:'非竞技', icon:'🍃', initial:'Z', intro:'高难动作' },
+  { id:'ff', name:'最终幻想', type:'非竞技', icon:'✨', initial:'Z', intro:'角色扮演' },
+
+  { id:'mc', name:'我的世界', type:'非竞技', icon:'⛏️', initial:'W', intro:'沙盒建造',
+    matchDims:[
+      {key:'玩法', options:['生存','建筑','红石','技术','探索']},
+      {key:'偏好', options:['原版','模组','服务器']}
+    ],
+    terms:[
+      {w:'红石', t:'术语', e:'游戏内类似电路的能量系统，可搭建自动化装置。'},
+      {w:'苦力怕', t:'术语', e:'会靠近并自爆的绿色怪物，也是游戏标志角色。'},
+      {w:'挖三填一', t:'梗', e:'新手过夜的生存技巧：往下挖三格，上面填一格躲怪。'},
+      {w:'Creeper, Aw Man', t:'梗', e:'出自《Revenge》这首歌，苦力怕登场时的经典歌词梗。'}
+    ],
+    rooms:[
+      {id:'r1', name:'一起来玩生存服务器', mode:'同游'},
+      {id:'r2', name:'建筑党交流工地', mode:'讨论'}
+    ]
+  },
+  { id:'stardew', name:'星露谷物语', type:'非竞技', icon:'🌾', initial:'X', intro:'农场模拟',
+    matchDims:[
+      {key:'玩法', options:['种田','钓鱼','挖矿','社交','装修']}
+    ],
+    terms:[
+      {w:'第一年春天', t:'术语', e:'游戏开局阶段，规划好能决定整年的节奏。'},
+      {w:'金星作物', t:'术语', e:'品质最高的作物，售价更高。'},
+      {w:'绿帽侠', t:'梗', e:'玩家对游戏里某些社交剧情走向的调侃。'}
+    ],
+    rooms:[{id:'r1', name:'联机一起种田', mode:'同游'}]
+  }
+];
+
+// 给没配专属内容的游戏补默认维度 / 术语 / 房间
+GAMES.forEach(g => {
+  if (!g.matchDims) g.matchDims = g.type === '竞技'
+    ? [{key:'定位', options:['核心','辅助','团队']}]
+    : [{key:'偏好', options:['单人','联机','探索']}];
+  if (!g.terms) g.terms = [];
+  if (!g.rooms || !g.rooms.length) g.rooms = [{ id:'r1', name:'找队友一起玩', mode:'同游' }];
+});
+
+// 游戏库按拼音首字母排序
+GAMES.sort((a, b) => a.initial.localeCompare(b.initial) || a.name.localeCompare(b.name));
+
+/* ============ 二、本地数据层（localStorage 当数据库） ============
+   说明：单机版没有服务器，注册的账号/帖子/好友/积分都存在浏览器本地。
+   密码这里直接明文存（仅为演示简单）；完整版后端用 scrypt 加盐哈希。 */
+
+const LS_KEY = 'yys_db_v1';
+
+// 演示用的假玩家（让「友友匹配」有候选可匹配；它们不能登录，因为没有账户）
+const MOCK_USERS = [
+  { id:'m1', nickname:'节奏大师', account:'', exp:'八年 MOBA 老玩家', main:['lol','valorant'], sub:['cs2'], played:['mc','dota2'], points:0, friends:[], renameCards:0, badge:'', createdAt: Date.now()-30000000 },
+  { id:'m2', nickname:'方块建筑师', account:'', exp:'喜欢盖房子和红石', main:['mc'], sub:['stardew'], played:['valorant','terraria'], points:0, friends:[], renameCards:0, badge:'', createdAt: Date.now()-20000000 },
+  { id:'m3', nickname:'枪神本神', account:'', exp:'FPS 爱好者', main:['valorant','cs2'], sub:['lol'], played:['pubg'], points:0, friends:[], renameCards:0, badge:'', createdAt: Date.now()-15000000 },
+  { id:'m4', nickname:'农场主', account:'', exp:'休闲种田玩家', main:['stardew'], sub:['mc','acnh'], played:['lol'], points:0, friends:[], renameCards:0, badge:'', createdAt: Date.now()-10000000 },
+  { id:'m5', nickname:'全能玩家', account:'', exp:'什么游戏都玩一点', main:['lol','mc','valorant','stardew'], sub:['genshin','zelda'], played:['cs2','pubg'], points:0, friends:[], renameCards:0, badge:'', createdAt: Date.now()-5000000 },
+  { id:'m6', nickname:'熬夜上分', account:'', exp:'竞技游戏重度玩家', main:['lol'], sub:['valorant','dota2','ow'], played:['cs2'], points:0, friends:[], renameCards:0, badge:'', createdAt: Date.now()-2000000 }
+];
+
+// 官方图鉴种子帖子（首次打开时写入）
+const SEED_POSTS = [
+  { id:'seed-lol-1', gameId:'lol', official:true, authorName:'官方小编', authorId:'official',
+    title:'【官方图鉴】新手位置入门：五个位置分别干什么',
+    body:'上单：抗压发育，通常是队伍的坦克或战士。\n打野：掌控地图节奏，抓人、控龙、控资源。\n中单：游走支援，爆发输出。\nADC：后期持续输出，需要保护。\n辅助：保护队友、做视野、开团。\n\n新手建议：先挑一个位置练熟，再扩展。',
+    createdAt: Date.now()-86400000,
+    replies:[{ id:'r1', authorId:'official', authorName:'官方小编', body:'大家有问题可以在下面回复提问～', createdAt: Date.now()-80000000 }] },
+  { id:'seed-lol-2', gameId:'lol', official:true, authorName:'官方小编', authorId:'official',
+    title:'【官方图鉴】打野路线与资源优先级',
+    body:'开局先判断自己能不能打前期，能打就入侵，不能就安稳刷。\n资源优先级：小龙 > 峡谷先锋 > 反野。\n抓人前先看兵线位置，兵线推过去的线最好抓。',
+    createdAt: Date.now()-172800000, replies:[] },
+  { id:'seed-val-1', gameId:'valorant', official:true, authorName:'官方小编', authorId:'official',
+    title:'【官方图鉴】四个职业定位解析',
+    body:'决斗者：负责突破、正面枪法对拼。\n先锋：探点、开信息、帮助决斗者进场。\n控场者：用技能分割战场、封锁区域。\n哨兵：守后路、防绕后。',
+    createdAt: Date.now()-86400000, replies:[] },
+  { id:'seed-mc-1', gameId:'mc', official:true, authorName:'官方小编', authorId:'official',
+    title:'【官方图鉴】红石入门：从零搭一个自动门',
+    body:'先认识三个基础元件：红石粉（导线）、红石火把（信号源）、活塞（执行器）。\n自动门思路：踏板 -> 红石线路 -> 活塞推动方块。\n多试几次就能理解红石的基本逻辑了。',
+    createdAt: Date.now()-86400000, replies:[] },
+  { id:'seed-star-1', gameId:'stardew', official:true, authorName:'官方小编', authorId:'official',
+    title:'【官方图鉴】钓鱼攻略：手残党也能上鱼',
+    body:'先升级鱼竿，低级鱼竿手感很差。\n不同季节、不同地点、不同天气能钓到不同的鱼。\n钓鱼条会随等级提升变长，越到后期越容易。',
+    createdAt: Date.now()-86400000, replies:[] }
+];
+
+// 商城商品
+const SHOP_ITEMS = [
+  { id:'match',  name:'匹配次数券',  desc:'当天额外 +1 次友友匹配机会', price:10,  type:'match' },
+  { id:'rename', name:'昵称改名卡',  desc:'在个人中心修改一次昵称',      price:50,  type:'rename' },
+  { id:'badge1', name:'称号·大佬',   desc:'个人中心展示「大佬」称号',    price:80,  type:'badge', value:'大佬' },
+  { id:'badge2', name:'称号·富哥',   desc:'个人中心展示「富哥」称号',    price:150, type:'badge', value:'富哥' }
+];
+
+function uid(){ return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function newToken(){ return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); }
+function today(){ return new Date().toISOString().slice(0, 10); }
+
+function loadDB(){
+  const raw = localStorage.getItem(LS_KEY);
+  if (raw) return JSON.parse(raw);
+  const db = {
+    users: JSON.parse(JSON.stringify(MOCK_USERS)),
+    posts: JSON.parse(JSON.stringify(SEED_POSTS)),
+    sessions: {},
+    matchUsage: {},
+    loginDate: {}
+  };
+  saveDB(db);
+  return db;
+}
+function saveDB(db){ localStorage.setItem(LS_KEY, JSON.stringify(db)); }
+
+// 返回给界面的用户信息（不含密码）
+function publicUser(u){
+  return { id:u.id, nickname:u.nickname, account:u.account, exp:u.exp||'',
+    main:u.main||[], sub:u.sub||[], played:u.played||[],
+    points:u.points||0, friends:u.friends||[], createdAt:u.createdAt,
+    badge:u.badge||'', renameCards:u.renameCards||0 };
+}
+
+function findMe(db){
+  const t = localStorage.getItem('yys_token');
+  if (!t) return null;
+  const id = db.sessions[t];
+  return id ? db.users.find(u => u.id === id) || null : null;
+}
+
+function ensureUsage(db, me){
+  if (!db.matchUsage[me.id] || db.matchUsage[me.id].date !== today()){
+    db.matchUsage[me.id] = { date: today(), used:0, credits:0 };
+  }
+  return db.matchUsage[me.id];
+}
+
+/* ============ 三、本地 API（模拟后端每个接口，返回格式与完整版一致） ============ */
+async function api(path, options = {}){
+  const method = (options.method || 'GET').toUpperCase();
+  const body = options.body ? JSON.parse(options.body) : {};
+  const db = loadDB();
+  const me = findMe(db);
+  let result, m;
+
+  if (method === 'POST' && path === '/api/register'){
+    const { nickname, account, password, exp, main, sub, played } = body;
+    if (!nickname || !account || !password) throw new Error('昵称、账户、密码为必填');
+    if (db.users.some(u => u.account === account)) throw new Error('该账户已被注册');
+    const user = { id:uid(), nickname, account, password, exp:exp||'', main:main||[], sub:sub||[], played:played||[], points:20, friends:[], renameCards:0, badge:'', createdAt: Date.now() };
+    db.users.push(user);
+    const t = newToken();
+    db.sessions[t] = user.id;
+    result = { token:t, user: publicUser(user) };
+  }
+  else if (method === 'POST' && path === '/api/login'){
+    const { account, password } = body;
+    const u = db.users.find(x => x.account === account);
+    if (!u || u.password !== password) throw new Error('账户或密码错误');
+    if (db.loginDate[u.id] !== today()){ db.loginDate[u.id] = today(); u.points = (u.points||0) + 5; }
+    const t = newToken();
+    db.sessions[t] = u.id;
+    result = { token:t, user: publicUser(u) };
+  }
+  else if (method === 'POST' && path === '/api/logout'){
+    const t = localStorage.getItem('yys_token');
+    if (t) delete db.sessions[t];
+    result = { ok:true };
+  }
+  else if (method === 'GET' && path === '/api/me'){
+    if (!me) throw new Error('未登录');
+    result = publicUser(me);
+  }
+  else if (method === 'GET' && (m = path.match(/^\/api\/games\/([^\/]+)\/posts$/))){
+    result = db.posts
+      .filter(p => p.gameId === m[1])
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .map(p => ({ id:p.id, title:p.title, official:!!p.official, authorName:p.authorName, authorId:p.authorId, createdAt:p.createdAt, replyCount:(p.replies||[]).length }));
+  }
+  else if (method === 'POST' && (m = path.match(/^\/api\/games\/([^\/]+)\/posts$/))){
+    if (!me) throw new Error('请先登录');
+    const { title, body: content } = body;
+    if (!title || !content) throw new Error('标题和内容不能为空');
+    const post = { id:uid(), gameId:m[1], official:false, authorId:me.id, authorName:me.nickname, title, body:content, createdAt: Date.now(), replies:[] };
+    db.posts.push(post);
+    me.points = (me.points||0) + 2;
+    result = post;
+  }
+  else if (method === 'GET' && (m = path.match(/^\/api\/posts\/([^\/]+)$/))){
+    const p = db.posts.find(x => x.id === m[1]);
+    if (!p) throw new Error('帖子不存在');
+    result = p;
+  }
+  else if (method === 'POST' && (m = path.match(/^\/api\/posts\/([^\/]+)\/replies$/))){
+    if (!me) throw new Error('请先登录');
+    const p = db.posts.find(x => x.id === m[1]);
+    if (!p) throw new Error('帖子不存在');
+    const { body: content } = body;
+    if (!content) throw new Error('回复内容不能为空');
+    p.replies = p.replies || [];
+    p.replies.push({ id:uid(), authorId:me.id, authorName:me.nickname, body:content, createdAt: Date.now() });
+    me.points = (me.points||0) + 1;
+    result = p.replies[p.replies.length - 1];
+  }
+  else if (method === 'DELETE' && (m = path.match(/^\/api\/posts\/([^\/]+)$/))){
+    if (!me) throw new Error('请先登录');
+    const idx = db.posts.findIndex(x => x.id === m[1]);
+    if (idx === -1) throw new Error('帖子不存在');
+    if (db.posts[idx].authorId !== me.id) throw new Error('只能删除自己的帖子');
+    db.posts.splice(idx, 1);
+    result = { ok:true };
+  }
+  else if (method === 'GET' && path === '/api/friends'){
+    if (!me) throw new Error('请先登录');
+    result = (me.friends||[]).map(id => {
+      const f = db.users.find(u => u.id === id);
+      return f ? publicUser(f) : null;
+    }).filter(Boolean);
+  }
+  else if (method === 'POST' && path === '/api/friends'){
+    if (!me) throw new Error('请先登录');
+    const { userId } = body;
+    const target = db.users.find(u => u.id === userId);
+    if (!target) throw new Error('用户不存在');
+    if (userId === me.id) throw new Error('不能添加自己');
+    me.friends = me.friends || [];
+    if (me.friends.includes(userId)) throw new Error('已经是好友了');
+    me.friends.push(userId);
+    result = { ok:true };
+  }
+  else if (method === 'DELETE' && (m = path.match(/^\/api\/friends\/([^\/]+)$/))){
+    if (!me) throw new Error('请先登录');
+    me.friends = (me.friends||[]).filter(id => id !== m[1]);
+    result = { ok:true };
+  }
+  else if (method === 'GET' && path === '/api/match/status'){
+    if (!me) throw new Error('请先登录');
+    const usage = ensureUsage(db, me);
+    result = { used: usage.used, freeLeft: Math.max(0, 3 - usage.used), credits: usage.credits||0, points: me.points||0, costPerExtra:10 };
+  }
+  else if (method === 'POST' && path === '/api/match/global'){
+    if (!me) throw new Error('请先登录');
+    const usage = ensureUsage(db, me);
+    if (usage.used >= 3){
+      if ((usage.credits||0) > 0) usage.credits -= 1;
+      else {
+        if ((me.points||0) < 10) throw new Error('免费次数和匹配券都已用完，积分不足（每次消耗 10 积分）');
+        me.points -= 10;
+      }
+    }
+    usage.used += 1;
+    const candidates = db.users
+      .filter(u => u.id !== me.id)
+      .map(u => ({ ...publicUser(u), score: globalScore(me, u) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10);
+    result = { candidates, used: usage.used, freeLeft: Math.max(0, 3 - usage.used), points: me.points };
+  }
+  else if (method === 'POST' && (m = path.match(/^\/api\/match\/domain\/([^\/]+)$/))){
+    if (!me) throw new Error('请先登录');
+    const gameId = m[1];
+    const candidates = db.users
+      .filter(u => u.id !== me.id)
+      .map(u => {
+        let score = 0;
+        if ((u.main||[]).includes(gameId)) score = 100;
+        else if ((u.sub||[]).includes(gameId)) score = 60;
+        else if ((u.played||[]).includes(gameId)) score = 30;
+        return { ...publicUser(u), score };
+      })
+      .filter(u => u.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10);
+    result = { candidates };
+  }
+  else if (method === 'GET' && path === '/api/shop'){
+    if (!me) throw new Error('请先登录');
+    result = { items: SHOP_ITEMS, points: me.points||0, badge: me.badge||'', renameCards: me.renameCards||0 };
+  }
+  else if (method === 'POST' && path === '/api/shop/buy'){
+    if (!me) throw new Error('请先登录');
+    const item = SHOP_ITEMS.find(i => i.id === body.itemId);
+    if (!item) throw new Error('商品不存在');
+    if ((me.points||0) < item.price) throw new Error('积分不足');
+    me.points -= item.price;
+    if (item.type === 'match'){ ensureUsage(db, me).credits = (ensureUsage(db, me).credits||0) + 1; }
+    else if (item.type === 'rename'){ me.renameCards = (me.renameCards||0) + 1; }
+    else if (item.type === 'badge'){ me.badge = item.value; }
+    result = { points: me.points, badge: me.badge, renameCards: me.renameCards };
+  }
+  else if (method === 'POST' && path === '/api/profile/rename'){
+    if (!me) throw new Error('请先登录');
+    const nickname = (body.nickname || '').trim();
+    if (!nickname) throw new Error('昵称不能为空');
+    if ((me.renameCards||0) < 1) throw new Error('没有改名卡，去积分商城购买（50 积分）');
+    me.renameCards -= 1;
+    me.nickname = nickname;
+    result = publicUser(me);
+  }
+  else if (method === 'POST' && path === '/api/profile'){
+    if (!me) throw new Error('请先登录');
+    me.exp = body.exp || '';
+    me.main = body.main || [];
+    me.sub = body.sub || [];
+    me.played = body.played || [];
+    result = publicUser(me);
+  }
+  else {
+    throw new Error('请求失败');
+  }
+
+  saveDB(db);
+  return result;
+}
+
+// 全域匹配：主玩 50% + 次玩 35% + 玩过 15%
+function overlap(a, b){ return (a||[]).filter(x => (b||[]).includes(x)).length; }
+function globalScore(me, other){
+  const mainLen = Math.max((me.main||[]).length, 1);
+  const subLen = Math.max((me.sub||[]).length, 1);
+  const playLen = Math.max((me.played||[]).length, 1);
+  return Math.round(
+    overlap(me.main, other.main) / mainLen * 50 +
+    overlap(me.sub, other.sub) / subLen * 35 +
+    overlap(me.played, other.played) / playLen * 15
+  );
+}
+
+/* ============ 四、全局状态 ============ */
+let token = localStorage.getItem('yys_token') || '';
+let me = null;
+let selfUserId = null;
+
+/* ============ 五、工具函数 ============ */
+const app = document.getElementById('app');
+const modal = document.getElementById('modal');
+
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function findGame(id){ return GAMES.find(g => g.id === id); }
+
+function toast(text, type){
+  const box = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className = 'toast-item' + (type ? ' ' + type : '');
+  el.textContent = text;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function timeAgo(ts){
+  const diff = Date.now() - ts;
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return '刚刚';
+  if (m < 60) return m + ' 分钟前';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + ' 小时前';
+  return Math.floor(h / 24) + ' 天前';
+}
+
+/* ============ 六、本地实时消息模拟（代替 WebSocket） ============ */
+// 单机版没有服务器，聊天室/游戏厅的实时消息在本地模拟
+function connectWS(){
+  if (me) selfUserId = me.id;
+}
+function wsSend(obj){
+  if (obj.type === 'join'){
+    currentRoom = obj.room;
+    updateOnline(obj.room, 1);
+    const box = document.getElementById('messages');
+    if (box){
+      const div = document.createElement('div');
+      div.className = 'msg sys';
+      div.textContent = 'ℹ️ 单机演示版：消息仅本机可见。实时多人聊天请运行 npm start 后访问 localhost:3000';
+      box.appendChild(div);
+    }
+  } else if (obj.type === 'chat'){
+    appendChat(me.nickname, me.id, obj.text);
+  }
+  // leave / signal 在单机版无需处理
+}
+
+/* ============ 七、导航与首页 ============ */
+function setNav(view){
+  document.querySelectorAll('#nav button').forEach(b =>
+    b.classList.toggle('active', b.dataset.view === view));
+}
+
+function renderUserBox(){
+  const box = document.getElementById('userBox');
+  if (!me){
+    box.innerHTML = `<button class="btn ghost sm" onclick="openLogin()">登录</button>
+                     <button class="btn sm" onclick="openRegister()">注册</button>`;
+  } else {
+    box.innerHTML = `
+      <span class="points-chip">🪙 ${me.points}</span>
+      <div class="avatar" title="个人中心" onclick="go('profile')">${esc(me.nickname[0])}</div>
+      <span style="color:var(--text)">${esc(me.nickname)}</span>
+      <button class="btn ghost sm" onclick="logout()">退出</button>`;
+  }
+}
+
+function go(view){
+  setNav(view);
+  if (view === 'home') renderHome();
+  else if (view === 'match') renderMatch();
+  else if (view === 'forum') renderGamePicker('forum', '📚 经验论坛', '论坛挂名在各个游戏下，先选一个游戏进入', 'forum');
+  else if (view === 'chat') renderGamePicker('chat', '💬 聊天室', '聊天室挂名在各个游戏下，先选游戏', 'chat');
+  else if (view === 'hall') renderGamePicker('hall', '🎙️ 游戏厅', '游戏厅挂名在各个游戏下，先选游戏', 'hall');
+  else if (view === 'terms') renderGamePicker('terms', '📖 术语指南', '每个游戏下都有自己的术语指南，先选游戏', 'terms');
+  else if (view === 'profile') renderProfile();
+  else if (view === 'shop') renderShop();
+  window.scrollTo(0, 0);
+}
+
+function groupByInitial(games){
+  const map = {};
+  games.forEach(g => {
+    const k = g.initial.toUpperCase();
+    (map[k] = map[k] || []).push(g);
+  });
+  return Object.keys(map).sort().map(k => ({ initial: k, games: map[k] }));
+}
+
+function initialGroups(groups){
+  return groups.map(gr => `
+    <div class="initial-letter">${gr.initial}</div>
+    <div class="grid">${gr.games.map(g => gameCard(g)).join('')}</div>`).join('');
+}
+
+function renderHome(){
+  setNav('home');
+  const comp = groupByInitial(GAMES.filter(g => g.type === '竞技'));
+  const casual = groupByInitial(GAMES.filter(g => g.type === '非竞技'));
+  app.innerHTML = `
+    <div class="section-title">🏠 首页</div>
+    <div class="hint" style="margin-bottom:8px">共收录 ${GAMES.length} 款游戏，按拼音首字母排列 · 单机演示版（数据保存在浏览器本地）</div>
+    <div class="cate">⚔️ 竞技游戏</div>
+    ${initialGroups(comp)}
+    <div class="cate casual">🌾 非竞技游戏</div>
+    ${initialGroups(casual)}`;
+}
+
+function gameCard(g, tab){
+  const action = tab ? `openGameTab('${g.id}','${tab}')` : `openGame('${g.id}')`;
+  return `<div class="card hover game-card" onclick="${action}">
+    <div class="game-cover">${g.icon}</div>
+    <h3>${esc(g.name)}</h3>
+    <span class="badge ${g.type === '竞技' ? 'comp' : 'casual'}">${g.type}</span>
+    <div class="meta" style="margin-top:8px">${esc(g.intro || '')}</div>
+  </div>`;
+}
+
+/* ============ 八、游戏主页（挂载各子模块） ============ */
+function openGame(gameId){ openGameTab(gameId, 'forum'); }
+
+function openGameTab(gameId, tab){
+  const g = findGame(gameId);
+  if (!g) return;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.remove('active'));
+  renderGame(g, tab);
+}
+
+function renderGamePicker(view, title, desc, tab){
+  app.innerHTML = `
+    <div class="section-title">${title}</div>
+    <div class="hint" style="margin-bottom:16px">${desc}</div>
+    <div class="grid">${GAMES.map(g => gameCard(g, tab)).join('')}</div>`;
+}
+
+function renderGame(g, tab){
+  app.innerHTML = `
+    <div class="crumb"><a onclick="go('home')">首页</a> › <b>${esc(g.name)}</b></div>
+    <div class="section-title">${g.icon} ${esc(g.name)}
+      <span class="badge ${g.type === '竞技' ? 'comp' : 'casual'}">${g.type}</span></div>
+    <div class="tabs">
+      <button class="${tab==='forum'?'active':''}" onclick="renderGame(findGame('${g.id}'),'forum')">📚 经验论坛</button>
+      <button class="${tab==='chat'?'active':''}" onclick="renderGame(findGame('${g.id}'),'chat')">💬 聊天室</button>
+      <button class="${tab==='terms'?'active':''}" onclick="renderGame(findGame('${g.id}'),'terms')">📖 术语指南</button>
+      <button class="${tab==='hall'?'active':''}" onclick="renderGame(findGame('${g.id}'),'hall')">🎙️ 游戏厅</button>
+      <button class="${tab==='dmatch'?'active':''}" onclick="renderGame(findGame('${g.id}'),'dmatch')">🤝 域内匹配</button>
+    </div>
+    <div id="gameTab"></div>`;
+  document.getElementById('gameTab').innerHTML = renderGameTab(g, tab);
+}
+
+function renderGameTab(g, tab){
+  if (tab === 'forum') return forumHTML(g.id);
+  if (tab === 'chat') return chatroomsHTML(g);
+  if (tab === 'terms') return termsHTML(g);
+  if (tab === 'hall') return hallHTML(g);
+  if (tab === 'dmatch') return domainMatchHTML(g);
+  return '';
+}
+
+/* ============ 九、经验论坛 ============ */
+async function forumHTML(gameId){
+  let posts = [];
+  try { posts = await api('/api/games/' + gameId + '/posts'); } catch(e){}
+  const g = findGame(gameId);
+  return `
+    <div class="card" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div><b>${esc(g.name)} 论坛</b><div class="hint">官方图鉴 + 玩家发帖，挂名在本游戏下</div></div>
+      <button class="btn" onclick="openPostEditor('${gameId}')">+ 发帖</button>
+    </div>
+    <div id="postList">
+      ${posts.length ? posts.map(p => `
+        <div class="list-item" style="cursor:pointer" onclick="openPost('${gameId}','${p.id}')">
+          <div class="title-row">
+            <span class="badge ${p.official?'official':'player'}">${p.official?'官方图鉴':'玩家帖'}</span>
+            <span class="title">${esc(p.title)}</span>
+          </div>
+          <div class="sub">${esc(p.authorName)} · ${timeAgo(p.createdAt)} · ${p.replyCount} 条回复</div>
+        </div>`).join('') : '<div class="empty"><div class="big">📭</div>还没有帖子，来发第一帖吧</div>'}
+    </div>`;
+}
+
+function openPostEditor(gameId){
+  if (!me){ openLogin(); return; }
+  app.innerHTML = `
+    <div class="crumb"><a onclick="go('home')">首页</a> › <a onclick="openGame('${gameId}')">${esc(findGame(gameId).name)}</a> › <b>发帖</b></div>
+    <div class="card" style="max-width:760px">
+      <h2 style="margin-bottom:16px">发布新帖</h2>
+      <div class="field"><label>标题</label><input id="postTitle" placeholder="一句话说清你的主题"></div>
+      <div class="field"><label>内容</label><textarea id="postBody" rows="8" placeholder="正文内容…"></textarea></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="submitPost('${gameId}')">发布（+2 积分）</button>
+        <button class="btn ghost" onclick="openGame('${gameId}')">取消</button>
+      </div>
+    </div>`;
+}
+
+async function submitPost(gameId){
+  const title = document.getElementById('postTitle').value.trim();
+  const body = document.getElementById('postBody').value.trim();
+  if (!title || !body){ toast('标题和内容不能为空', 'err'); return; }
+  try {
+    await api('/api/games/' + gameId + '/posts', { method:'POST', body: JSON.stringify({ title, body }) });
+    await refreshMe();
+    toast('发布成功，+2 积分', 'ok');
+    openGame(gameId);
+  } catch(e){ toast(e.message, 'err'); }
+}
+
+async function openPost(gameId, postId){
+  let p;
+  try { p = await api('/api/posts/' + postId); } catch(e){ toast(e.message, 'err'); return; }
+  const g = findGame(gameId);
+  app.innerHTML = `
+    <div class="crumb"><a onclick="go('home')">首页</a> › <a onclick="openGame('${gameId}')">${esc(g.name)}</a> › <b>帖子</b></div>
+    <div class="post-card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span class="badge ${p.official?'official':'player'}">${p.official?'官方图鉴':'玩家帖'}</span>
+        <span class="hint">${esc(p.authorName)} · ${timeAgo(p.createdAt)}</span>
+        ${me && me.id === p.authorId ? `<button class="btn danger sm" style="margin-left:auto" onclick="deletePost('${gameId}','${p.id}')">删除</button>` : ''}
+      </div>
+      <h2>${esc(p.title)}</h2>
+      <div class="post-body">${esc(p.body)}</div>
+    </div>
+    <div class="section-title" style="margin-top:22px;font-size:18px">回复（${p.replies.length}）</div>
+    ${p.replies.map(r => `
+      <div class="reply"><span class="who">${esc(r.authorName)}</span><span class="time">${timeAgo(r.createdAt)}</span><br>${esc(r.body)}</div>`).join('')}
+    ${me ? `
+      <div class="card" style="margin-top:16px">
+        <textarea id="replyInput" rows="3" placeholder="写下你的回复…" style="width:100%;margin-bottom:10px"></textarea>
+        <button class="btn" onclick="submitReply('${postId}','${gameId}')">回复（+1 积分）</button>
+      </div>` : '<div class="hint" style="margin-top:16px">登录后可回复</div>'}`;
+}
+
+async function submitReply(postId, gameId){
+  const body = document.getElementById('replyInput').value.trim();
+  if (!body){ toast('回复内容不能为空', 'err'); return; }
+  try {
+    await api('/api/posts/' + postId + '/replies', { method:'POST', body: JSON.stringify({ body }) });
+    await refreshMe();
+    toast('回复成功，+1 积分', 'ok');
+    openPost(gameId, postId);
+  } catch(e){ toast(e.message, 'err'); }
+}
+
+async function deletePost(gameId, postId){
+  if (!confirm('确定删除这个帖子吗？')) return;
+  try {
+    await api('/api/posts/' + postId, { method:'DELETE' });
+    toast('已删除', 'ok');
+    openGame(gameId);
+  } catch(e){ toast(e.message, 'err'); }
+}
+
+/* ============ 十、术语指南 ============ */
+function termsHTML(g){
+  return `
+    <div class="card" style="margin-bottom:16px">
+      <b>${esc(g.name)} 术语指南</b>
+      <div class="hint">术语解释 + 梗词解释</div>
+    </div>
+    ${g.terms.length ? g.terms.map(t => `
+      <div class="list-item term ${t.t==='梗'?'joke':''}">
+        <span class="w">${esc(t.w)}</span>
+        <span class="badge ${t.t==='梗'?'casual':'official'}" style="margin-left:8px">${t.t}</span>
+        <div class="exp">${esc(t.e)}</div>
+      </div>`).join('') : '<div class="empty"><div class="big">📖</div>该游戏暂无术语条目</div>'}
+    `;
+}
+
+/* ============ 十一、聊天室（纯文字） ============ */
+function chatroomsHTML(g){
+  return `
+    <div class="hint" style="margin-bottom:14px">💬 纯文字聊天室：讨论游戏内容、自行组队。单机版仅本机演示，实时多人聊天请运行 npm start。</div>
+    <div class="room-list">
+      ${g.rooms.map(r => `
+        <div class="room">
+          <div class="name">${esc(r.name)}</div>
+          <div class="info"><span>👥 <span class="online-${g.id}-${r.id}">0</span> 人在线</span><span>· ${esc(r.mode)}</span></div>
+          <button class="btn sm" onclick="enterRoom('${g.id}','${r.id}',false)">进入房间</button>
+        </div>`).join('')}
+    </div>`;
+}
+
+/* ============ 十二、游戏厅（单机版降级为文字） ============ */
+function hallHTML(g){
+  return `
+    <div class="voice-hint">🎙️ 游戏厅：完整版可语音连麦（WebRTC）。单机版因浏览器限制无语音，进入后为文字聊天模式。</div>
+    <div class="room-list">
+      ${g.rooms.map(r => `
+        <div class="room">
+          <div class="name">${esc(r.name)}</div>
+          <div class="info"><span>🎧 <span class="online-${g.id}-${r.id}">0</span> 人在麦上</span><span>· ${esc(r.mode)}</span></div>
+          <button class="btn sm" onclick="enterRoom('${g.id}','${r.id}',true)">进入语音厅</button>
+        </div>`).join('')}
+    </div>`;
+}
+
+/* ============ 十三、进入房间 ============ */
+let currentRoom = null;
+let isVoiceRoom = false;
+
+function enterRoom(gameId, roomId, voice){
+  if (!me){ openLogin(); return; }
+  if (voice && currentRoom === gameId + ':' + roomId && isVoiceRoom){ return; }
+  if (voice) enterVoice(gameId, roomId);
+  else joinTextRoom(gameId, roomId);
+}
+
+function roomKey(gameId, roomId){ return gameId + ':' + roomId; }
+
+function joinTextRoom(gameId, roomId){
+  const g = findGame(gameId);
+  const r = g.rooms.find(x => x.id === roomId);
+  currentRoom = roomKey(gameId, roomId);
+  isVoiceRoom = false;
+  app.innerHTML = `
+    <div class="crumb"><a onclick="go('home')">首页</a> › <a onclick="openGame('${gameId}')">${esc(g.name)}</a> › <b>${esc(r.name)}</b></div>
+    <div class="chat-box">
+      <div class="messages" id="messages">
+        <div class="msg sys">欢迎来到「${esc(r.name)}」，当前 <span class="online-${gameId}-${roomId}">0</span> 人在线</div>
+      </div>
+      <div class="input-row">
+        <input id="chatInput" placeholder="输入消息，回车发送…" onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn" onclick="sendChat()">发送</button>
+      </div>
+    </div>`;
+  wsSend({ type:'join', room: currentRoom });
+}
+
+function sendChat(){
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  wsSend({ type:'chat', text });
+  input.value = '';
+}
+
+function appendChat(from, fromId, text){
+  const box = document.getElementById('messages');
+  if (!box) return;
+  const mine = fromId === selfUserId;
+  const div = document.createElement('div');
+  div.className = 'msg' + (mine ? ' me' : '');
+  div.innerHTML = `<span class="who">${esc(from)}</span>${esc(text)}`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function updateOnline(room, online){
+  document.querySelectorAll('.online-' + room.replace(':','-')).forEach(el => el.textContent = online);
+}
+
+/* 单机版：语音降级为文字聊天 */
+async function enterVoice(gameId, roomId){
+  toast('单机版无语音（浏览器需 localhost/https），已进入文字聊天模式', 'ok');
+  joinTextRoom(gameId, roomId);
+}
+
+/* ============ 十四、友友匹配 ============ */
+async function renderMatch(){
+  if (!me){ app.innerHTML = needLogin('登录后可使用友友匹配'); return; }
+  let status = { used:0, freeLeft:3, points:me.points, costPerExtra:10 };
+  try { status = await api('/api/match/status'); } catch(e){}
+  app.innerHTML = `
+    <div class="section-title">🤝 友友匹配</div>
+    <div class="grid two" style="margin-bottom:22px">
+      <div class="card">
+        <b style="font-size:16px">🌐 全域匹配</b>
+        <div class="hint" style="margin:8px 0">在所有用户里按权重筛选：<br>主玩 50% · 次玩 35% · 玩过 15%</div>
+        <div style="margin:12px 0;font-size:14px">
+          今日免费次数：<b style="color:var(--brand-2)">${status.freeLeft}</b> / 3<br>
+          之后每次消耗 <b>${status.costPerExtra}</b> 积分，当前积分 <b>${status.points}</b>
+        </div>
+        <button class="btn" onclick="doGlobalMatch()">开始匹配</button>
+      </div>
+      <div class="card">
+        <b style="font-size:16px">🎯 域内匹配</b>
+        <div class="hint" style="margin:8px 0">进入某个游戏，找同样在玩这款游戏的玩家一起同游</div>
+        <div class="hint">👉 从首页进入任意游戏，点「域内匹配」标签</div>
+      </div>
+    </div>
+    <div id="matchResult"></div>`;
+}
+
+async function doGlobalMatch(){
+  try {
+    const data = await api('/api/match/global', { method:'POST' });
+    await refreshMe();
+    toast(`匹配成功（今日已用 ${data.used} 次）`, 'ok');
+    const box = document.getElementById('matchResult');
+    if (!data.candidates.length){ box.innerHTML = '<div class="empty"><div class="big">🔍</div>暂时没有可匹配的用户</div>'; return; }
+    box.innerHTML = `<div class="section-title" style="font-size:18px">为你匹配到 ${data.candidates.length} 位玩家</div>
+      <div class="grid">${data.candidates.map(c => `
+        <div class="match-card">
+          <div class="head">
+            <div class="score-ring" style="--p:${c.score}"><i>${c.score}</i></div>
+            <div>
+              <div class="name">${esc(c.nickname)}</div>
+              <div class="desc">匹配度 ${c.score}%${c.exp ? ' · ' + esc(c.exp) : ''}</div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn sm" onclick="addFriend('${c.id}')">➕ 加好友</button>
+            <button class="btn ghost sm" onclick="toast('已发出聊天邀请','ok')">💬 先聊聊</button>
+          </div>
+        </div>`).join('')}</div>`;
+  } catch(e){ toast(e.message, 'err'); }
+}
+
+async function addFriend(userId){
+  try {
+    await api('/api/friends', { method:'POST', body: JSON.stringify({ userId }) });
+    await refreshMe();
+    toast('已添加好友', 'ok');
+  } catch(e){ toast(e.message, 'err'); }
+}
+
+/* ============ 十五、域内匹配 ============ */
+function domainMatchHTML(g){
+  if (!me) return needLogin('登录后可进行域内匹配');
+  return `
+    <div class="card" style="margin-bottom:16px">
+      <b>🎯 ${esc(g.name)} 域内匹配</b>
+      <div class="hint" style="margin:6px 0">找到同样在玩「${esc(g.name)}」的玩家，一起同游。</div>
+      <div class="hint">匹配维度：${g.matchDims.map(d => d.key).join('、')}（选一个你想要的定位）</div>
+    </div>
+    <div class="card" style="max-width:480px">
+      ${g.matchDims.map((d,i) => `
+        <div class="field"><label>${esc(d.key)}</label>
+          <select id="dim${i}">${d.options.map(o => `<option>${o}</option>`).join('')}</select>
+        </div>`).join('')}
+      <button class="btn" onclick="runDomainMatch('${g.id}')">匹配同游玩家</button>
+    </div>
+    <div id="domainResult" style="margin-top:16px"></div>`;
+}
+
+async function runDomainMatch(gameId){
+  try {
+    const data = await api('/api/match/domain/' + gameId, { method:'POST' });
+    const box = document.getElementById('domainResult');
+    if (!data.candidates.length){ box.innerHTML = '<div class="empty"><div class="big">🔍</div>暂时没有玩这个游戏的用户</div>'; return; }
+    box.innerHTML = `<div class="section-title" style="font-size:18px">找到 ${data.candidates.length} 位同游玩家</div>
+      <div class="grid">${data.candidates.map(c => `
+        <div class="match-card">
+          <div class="head">
+            <div class="score-ring" style="--p:${c.score}"><i>${c.score}</i></div>
+            <div><div class="name">${esc(c.nickname)}</div><div class="desc">${c.score===100?'主玩':'次玩/玩过'}此游戏${c.exp?' · '+esc(c.exp):''}</div></div>
+          </div>
+          <div class="actions">
+            <button class="btn sm" onclick="addFriend('${c.id}')">➕ 加好友</button>
+            <button class="btn ghost sm" onclick="toast('已发出聊天邀请','ok')">💬 先聊聊</button>
+          </div>
+        </div>`).join('')}</div>`;
+  } catch(e){ toast(e.message, 'err'); }
+}
+
+/* ============ 十六、积分商城 ============ */
+async function renderShop(){
+  if (!me){ app.innerHTML = needLogin('登录后可进入积分商城'); return; }
+  setNav('shop');
+  let data;
+  try { data = await api('/api/shop'); } catch(e){ toast(e.message, 'err'); return; }
+  me.points = data.points; me.badge = data.badge; me.renameCards = data.renameCards;
+  renderUserBox();
+  app.innerHTML = `
+    <div class="section-title">🛒 积分商城</div>
+    <div class="card" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <span>当前积分：<b style="color:var(--brand-2);font-size:20px">${data.points}</b> 🪙</span>
+      <span class="hint">发帖 +2 · 回复 +1 · 每日登录 +5</span>
+    </div>
+    <div class="grid">${data.items.map(item => `
+      <div class="card">
+        <div style="font-size:34px;margin-bottom:8px">${itemIcon(item.id)}</div>
+        <b>${esc(item.name)}</b>
+        <div class="hint" style="margin:6px 0 14px">${esc(item.desc)}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="color:var(--warn);font-weight:700">${item.price} 🪙</span>
+          <button class="btn sm" ${data.points < item.price ? 'disabled' : ''} onclick="buyItem('${item.id}')">购买</button>
+        </div>
+      </div>`).join('')}</div>`;
+}
+
+function itemIcon(id){
+  return { match:'🎫', rename:'✏️', badge1:'🥇', badge2:'👑' }[id] || '🎁';
+}
+
+async function buyItem(itemId){
+  try {
+    const data = await api('/api/shop/buy', { method:'POST', body: JSON.stringify({ itemId }) });
+    me.points = data.points; me.badge = data.badge; me.renameCards = data.renameCards;
+    renderUserBox();
+    toast('购买成功！', 'ok');
+    renderShop();
+  } catch(e){ toast(e.message, 'err'); }
+}
+
+/* ============ 十七、个人中心 ============ */
+async function renderProfile(){
+  if (!me){ app.innerHTML = needLogin('登录后查看个人中心'); return; }
+  setNav('');
+  let friends = [];
+  try { friends = await api('/api/friends'); } catch(e){}
+  let status = { used:0, freeLeft:3, credits:0 };
+  try { status = await api('/api/match/status'); } catch(e){}
+  app.innerHTML = `
+    <div class="section-title">👤 个人中心</div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div class="avatar" style="width:56px;height:56px;font-size:24px">${esc(me.nickname[0])}</div>
+        <div style="flex:1;min-width:180px">
+          <div style="font-size:20px;font-weight:800">${esc(me.nickname)}
+            ${me.badge ? `<span class="badge comp" style="margin-left:6px">${esc(me.badge)}</span>` : ''}</div>
+          <div class="hint">账户 ${esc(me.account)} · 加入于 ${timeAgo(me.createdAt)}</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn sm" onclick="openEditProfile()">✏️ 编辑资料</button>
+          ${(me.renameCards || 0) > 0 ? `<button class="btn ghost sm" onclick="openRename()">改名卡 ×${me.renameCards}</button>` : ''}
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:20px;flex-wrap:wrap;font-size:14px">
+        <span>🪙 积分：<b style="color:var(--brand-2)">${me.points}</b></span>
+        <span>📅 今日免费匹配：<b>${status.freeLeft} / 3</b></span>
+        <span>🎫 匹配券：<b>${status.credits || 0}</b></span>
+        <span>✏️ 改名卡：<b>${me.renameCards || 0}</b></span>
+      </div>
+      ${me.exp ? `<div class="hint" style="margin-top:8px">📝 游戏经历：${esc(me.exp)}</div>` : ''}
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px">
+      <div class="card"><b>主玩</b>${gameList(me.main)}</div>
+      <div class="card"><b>次玩</b>${gameList(me.sub)}</div>
+      <div class="card"><b>玩过</b>${gameList(me.played)}</div>
+    </div>
+    <div class="card">
+      <b>好友（${friends.length}）</b>
+      ${friends.length ? `<div class="game-tags" style="margin-top:10px">${friends.map(f => `<span class="g-tag">${esc(f.nickname)} <b onclick="removeFriend('${f.id}')">✕</b></span>`).join('')}</div>` : '<div class="hint" style="margin-top:8px">还没有好友，去友友匹配里认识几个吧</div>'}
+    </div>`;
+}
+
+function gameList(list){
+  if (!list || !list.length) return '<div class="hint">暂无</div>';
+  return `<div class="game-tags">${list.map(id => {
+    const g = findGame(id); return g ? `<span class="g-tag">${esc(g.name)}</span>` : '';
+  }).join('')}</div>`;
+}
+
+async function removeFriend(userId){
+  try {
+    await api('/api/friends/' + userId, { method:'DELETE' });
+    toast('已删除好友', 'ok');
+    renderProfile();
+  } catch(e){ toast(e.message, 'err'); }
+}
+
+/* ============ 十八、编辑资料 / 改名 ============ */
+let editReg = { main:[], sub:[], played:[] };
+
+function openEditProfile(){
+  editReg = { main: me.main || [], sub: me.sub || [], played: me.played || [] };
+  modal.innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <h2>编辑资料</h2>
+        <div class="field"><label>游戏经历</label><textarea id="editExp" rows="2">${esc(me.exp || '')}</textarea></div>
+        <div class="field"><label>主玩游戏（上限 10）</label>${picker2('main')}<div class="game-tags" id="editMainTags"></div></div>
+        <div class="field"><label>次玩游戏（上限 25）</label>${picker2('sub')}<div class="game-tags" id="editSubTags"></div></div>
+        <div class="field"><label>玩过游戏（无上限）</label>${picker2('played')}<div class="game-tags" id="editPlayedTags"></div></div>
+        <div class="error" id="editErr"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn" onclick="saveProfile()">保存</button>
+          <button class="btn ghost" onclick="closeModal()">取消</button>
+        </div>
+      </div>
+    </div>`;
+  renderEditTags();
+}
+
+function picker2(level){
+  return `<div class="picker-row">
+    <select id="editSel_${level}"></select>
+    <button class="btn sm" onclick="addEditGame('${level}')">添加</button>
+  </div>`;
+}
+
+function addEditGame(level){
+  const sel = document.getElementById('editSel_' + level);
+  const gid = sel.value;
+  if (!gid) return;
+  const limit = level === 'main' ? 10 : level === 'sub' ? 25 : Infinity;
+  if (editReg[level].length >= limit){ toast('该层级最多 ' + (limit===Infinity?'不限':limit) + ' 个','err'); return; }
+  if (!editReg[level].includes(gid)) editReg[level].push(gid);
+  renderEditTags();
+}
+function removeEditGame(level, gid){ editReg[level] = editReg[level].filter(x => x !== gid); renderEditTags(); }
+
+function renderEditTags(){
+  [['main','editMainTags'],['sub','editSubTags'],['played','editPlayedTags']].forEach(([level, id]) => {
+    const box = document.getElementById(id);
+    if (!box) return;
+    box.innerHTML = editReg[level].map(gid => {
+      const g = findGame(gid);
+      return `<span class="g-tag">${esc(g.name)} <b onclick="removeEditGame('${level}','${gid}')">✕</b></span>`;
+    }).join('');
+    const sel = document.getElementById('editSel_' + level);
+    sel.innerHTML = GAMES.filter(g => !editReg[level].includes(g.id))
+      .map(g => `<option value="${g.id}">${esc(g.name)}（${g.type}）</option>`).join('')
+      || '<option value="">（已选完）</option>';
+  });
+}
+
+async function saveProfile(){
+  const exp = document.getElementById('editExp').value.trim();
+  try {
+    me = await api('/api/profile', { method:'POST', body: JSON.stringify({ exp, main: editReg.main, sub: editReg.sub, played: editReg.played }) });
+    closeModal(); renderUserBox(); renderProfile();
+    toast('资料已更新', 'ok');
+  } catch(e){ document.getElementById('editErr').textContent = e.message; }
+}
+
+function openRename(){
+  modal.innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <h2>修改昵称</h2>
+        <div class="hint" style="margin-bottom:12px">消耗一张改名卡（当前 ${me.renameCards || 0} 张）</div>
+        <div class="field"><label>新昵称</label><input id="renameInput" placeholder="输入新昵称" value="${esc(me.nickname)}"></div>
+        <div class="error" id="renameErr"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn" onclick="doRename()">确认改名</button>
+          <button class="btn ghost" onclick="closeModal()">取消</button>
+        </div>
+      </div>
+    </div>`;
+}
+async function doRename(){
+  const nickname = document.getElementById('renameInput').value.trim();
+  if (!nickname){ document.getElementById('renameErr').textContent = '昵称不能为空'; return; }
+  try {
+    me = await api('/api/profile/rename', { method:'POST', body: JSON.stringify({ nickname }) });
+    closeModal(); renderUserBox(); renderProfile();
+    toast('改名成功', 'ok');
+  } catch(e){ document.getElementById('renameErr').textContent = e.message; }
+}
+
+/* ============ 十九、登录 / 注册 ============ */
+function needLogin(msg){
+  return `<div class="empty"><div class="big">🔒</div>${msg}</div>
+    <div style="text-align:center;display:flex;gap:8px;justify-content:center">
+      <button class="btn" onclick="openLogin()">登录</button>
+      <button class="btn ghost" onclick="openRegister()">注册</button>
+    </div>`;
+}
+
+function openLogin(){
+  modal.innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <h2>登录</h2>
+        <div class="field"><label>账户</label><input id="loginAccount" placeholder="账户名"></div>
+        <div class="field"><label>密码</label><input id="loginPwd" type="password" placeholder="密码"></div>
+        <div class="error" id="loginErr"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn" onclick="doLogin()">登录</button>
+          <button class="btn ghost" onclick="openRegister()">没有账户？注册</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function doLogin(){
+  const account = document.getElementById('loginAccount').value.trim();
+  const password = document.getElementById('loginPwd').value;
+  try {
+    const data = await api('/api/login', { method:'POST', body: JSON.stringify({ account, password }) });
+    token = data.token; localStorage.setItem('yys_token', token);
+    me = data.user;
+    closeModal(); renderUserBox(); go('home');
+    toast('欢迎回来，' + me.nickname + '！', 'ok');
+    connectWS();
+  } catch(e){ document.getElementById('loginErr').textContent = e.message; }
+}
+
+let reg = { main:[], sub:[], played:[] };
+
+function openRegister(){
+  reg = { main:[], sub:[], played:[] };
+  modal.innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <h2>注册</h2>
+        <div class="row">
+          <div class="field"><label>昵称</label><input id="regNick" placeholder="展示给别人看的名字"></div>
+          <div class="field"><label>账户</label><input id="regAccount" placeholder="登录用账户名"></div>
+        </div>
+        <div class="field"><label>密码</label><input id="regPwd" type="password" placeholder="密码"></div>
+        <div class="field"><label>游戏经历（可选）</label><textarea id="regExp" rows="2" placeholder="简单介绍下你的游戏经历"></textarea></div>
+
+        <div class="field"><label>主玩游戏（上限 10）</label>${picker('main')}<div class="game-tags" id="mainTags"></div></div>
+        <div class="field"><label>次玩游戏（上限 25）</label>${picker('sub')}<div class="game-tags" id="subTags"></div></div>
+        <div class="field"><label>玩过游戏（无上限）</label>${picker('played')}<div class="game-tags" id="playedTags"></div></div>
+
+        <div class="error" id="regErr"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn" onclick="doRegister()">注册</button>
+          <button class="btn ghost" onclick="closeModal()">取消</button>
+        </div>
+      </div>
+    </div>`;
+  renderRegTags();
+}
+
+function picker(level){
+  return `<div class="picker-row">
+    <select id="sel_${level}"></select>
+    <button class="btn sm" onclick="addGame('${level}')">添加</button>
+  </div>`;
+}
+
+function addGame(level){
+  const sel = document.getElementById('sel_' + level);
+  const gid = sel.value;
+  if (!gid) return;
+  const limit = level === 'main' ? 10 : level === 'sub' ? 25 : Infinity;
+  if (reg[level].length >= limit){ toast('该层级最多添加 ' + (limit === Infinity ? '不限' : limit) + ' 个', 'err'); return; }
+  if (!reg[level].includes(gid)) reg[level].push(gid);
+  renderRegTags();
+}
+function removeRegGame(level, gid){ reg[level] = reg[level].filter(x => x !== gid); renderRegTags(); }
+
+function renderRegTags(){
+  ['main','sub','played'].forEach(level => {
+    const box = document.getElementById(level + 'Tags');
+    if (!box) return;
+    box.innerHTML = reg[level].map(gid => {
+      const g = findGame(gid);
+      return `<span class="g-tag">${esc(g.name)} <b onclick="removeRegGame('${level}','${gid}')">✕</b></span>`;
+    }).join('');
+    const sel = document.getElementById('sel_' + level);
+    sel.innerHTML = GAMES.filter(g => !reg[level].includes(g.id))
+      .map(g => `<option value="${g.id}">${esc(g.name)}（${g.type}）</option>`).join('')
+      || '<option value="">（已选完）</option>';
+  });
+}
+
+async function doRegister(){
+  const nickname = document.getElementById('regNick').value.trim();
+  const account = document.getElementById('regAccount').value.trim();
+  const password = document.getElementById('regPwd').value;
+  const exp = document.getElementById('regExp').value.trim();
+  const err = document.getElementById('regErr');
+  if (!nickname || !account || !password){ err.textContent = '昵称、账户、密码为必填'; return; }
+  try {
+    const data = await api('/api/register', { method:'POST', body: JSON.stringify({
+      nickname, account, password, exp, main: reg.main, sub: reg.sub, played: reg.played
+    })});
+    token = data.token; localStorage.setItem('yys_token', token);
+    me = data.user;
+    closeModal(); renderUserBox(); go('home');
+    toast('注册成功，欢迎 ' + me.nickname + '！（+20 积分）', 'ok');
+    connectWS();
+  } catch(e){ err.textContent = e.message; }
+}
+
+async function logout(){
+  try { await api('/api/logout', { method:'POST' }); } catch(e){}
+  token = ''; localStorage.removeItem('yys_token'); me = null;
+  renderUserBox(); go('home');
+}
+
+function closeModal(){ modal.innerHTML = ''; }
+
+/* ============ 二十、初始化 ============ */
+async function refreshMe(){
+  if (!token) return;
+  try { me = await api('/api/me'); renderUserBox(); } catch(e){ token = ''; localStorage.removeItem('yys_token'); me = null; }
+}
+
+(async function init(){
+  if (token){ await refreshMe(); }
+  renderUserBox();
+  renderHome();
+  if (token) connectWS();
+})();
+</script>
+</body>
+</html>
